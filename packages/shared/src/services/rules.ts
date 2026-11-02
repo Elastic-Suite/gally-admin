@@ -34,6 +34,35 @@ export function isAttributeRuleValueMultiple(
   return valueType?.startsWith('[') && valueType?.endsWith(']')
 }
 
+export function isAttributeRuleValueOptional(
+  valueType: RuleValueType
+): boolean {
+  return Boolean(valueType?.startsWith('?'))
+}
+
+/**
+ * The value type without its optional marker ("?Float" => "Float").
+ */
+export function getAttributeRuleRequiredValueType(
+  valueType: RuleValueType
+): RuleValueType {
+  return isAttributeRuleValueOptional(valueType)
+    ? (valueType.slice(1) as RuleValueType)
+    : valueType
+}
+
+/**
+ * The empty value of a rule, depending on its value type.
+ */
+export function getAttributeRuleEmptyValue(
+  valueType: RuleValueType
+): IRule['value'] {
+  if (valueType === null || isAttributeRuleValueOptional(valueType)) {
+    return null
+  }
+  return isAttributeRuleValueMultiple(valueType) ? [] : ''
+}
+
 export function parseRule<R extends IRule>(rule: R): R {
   if (isCombinationRule(rule)) {
     return {
@@ -43,6 +72,34 @@ export function parseRule<R extends IRule>(rule: R): R {
     }
   }
   return rule
+}
+
+/**
+ * Rule given to the rule engine: a JSON string (form fields) or a parsed rule.
+ * An empty value (e.g. a null rule loaded from the API) is an empty combination.
+ */
+export function parseRuleValue(
+  rule: string | IRuleCombination | null | undefined
+): IRuleCombination {
+  if (rule === null || rule === undefined) {
+    return emptyCombinationRule
+  }
+  return typeof rule === 'string' ? parseRule(JSON.parse(rule)) : rule
+}
+
+/**
+ * Rule sent back by the rule engine, in the same format as the given value.
+ * An empty value is a form field value, so it is sent back as a JSON string.
+ */
+export function formatRuleValue(
+  rule: IRuleCombination,
+  previousValue: string | IRuleCombination | null | undefined,
+  ruleOperators?: IRuleEngineOperators
+): string | IRuleCombination {
+  if (typeof previousValue === 'object' && previousValue !== null) {
+    return rule
+  }
+  return JSON.stringify(serializeRule(rule, ruleOperators))
 }
 
 export function parseCatConf(
@@ -68,13 +125,20 @@ export function serializeRule<R extends IRule>(
       children: rule.children.map((rule) => serializeRule(rule, ruleOperators)),
     }
   } else if (isAttributeRule(rule)) {
-    let ruleValue: string | string[] | number | number[] | boolean | Date =
-      rule.value
-    const valueType = getAttributeRuleValueType(
+    let ruleValue: IRule['value'] = rule.value
+    const ruleValueType = getAttributeRuleValueType(
       rule,
       ruleOperators.operatorsValueType
     )
+    const valueType = getAttributeRuleRequiredValueType(ruleValueType)
     if (
+      ruleValueType === null ||
+      (isAttributeRuleValueOptional(ruleValueType) &&
+        (rule.value === '' || rule.value === null || rule.value === undefined))
+    ) {
+      // No value, or an empty optional value
+      ruleValue = null
+    } else if (
       isAttributeRuleValueMultiple(valueType) &&
       rule.value instanceof Array
     ) {
