@@ -28,3 +28,8 @@ export const ruleValueNumberMultipleTypes = [
   RuleValueType.FLOAT_MULTIPLE,
 ]
 export const ruleArrayValueSeparator = '>|<'
+
+// Recommender "lower than the source product" operator: its optional percentage is a floor (source value minus the
+// percentage), which has no effect from 100 %.
+export const ruleLowerThanOperator = 'lower_than'
+export const ruleLowerThanPercentageMax = 100
