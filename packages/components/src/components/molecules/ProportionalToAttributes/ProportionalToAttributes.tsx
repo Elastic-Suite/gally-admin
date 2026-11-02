@@ -50,6 +50,7 @@ function ProportionalToAttributes({
   return (
     <ProportionalToAttributesContainer>
       <DropDown
+        componentId="sourceField"
         options={sourceFields}
         label={t('boostConfig.sourceField')}
         value={sourceFieldCode}
@@ -73,6 +74,7 @@ function ProportionalToAttributes({
       />
 
       <InputText
+        componentId="scaleFactor"
         type="number"
         label={t('boostConfig.scaleFactor')}
         required
