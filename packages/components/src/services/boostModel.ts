@@ -42,8 +42,8 @@ const modelRules: Record<string, IBoostModelRules> = {
     configKey: 'behavioral_data_value',
     requiredFields: [
       'data_type.metric',
-      'data_type.timeframe',
       'data_type.calculation',
+      'data_type.timeframe',
       'boost_impact',
       'scale_factor',
     ],

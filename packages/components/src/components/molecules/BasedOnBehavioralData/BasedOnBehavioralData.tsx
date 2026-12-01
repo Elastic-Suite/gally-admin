@@ -45,9 +45,13 @@ export interface IBasedOnBehavioralDataProps {
 
 const dataTypeFields: (keyof IBasedOnBehavioralDataValueDataType)[] = [
   'metric',
-  'timeframe',
   'calculation',
+  'timeframe',
 ]
+
+// A trend is a per-day average over a period, so it has no all time value.
+const TREND_CALCULATION = 'trend'
+const ALL_TIME_TIMEFRAME = 'all_time'
 
 function BasedOnBehavioralData({
   data_type: dataTypeOptions,
@@ -66,7 +70,15 @@ function BasedOnBehavioralData({
     )
   }
   const dataType = value?.data_type
-  const options = dataTypeOptions
+  const isTrend = dataType?.calculation === TREND_CALCULATION
+  const options: IBasedOnBehavioralDataTypeOptions = {
+    ...dataTypeOptions,
+    timeframe: dataTypeOptions.timeframe.map((option) =>
+      option.value === ALL_TIME_TIMEFRAME
+        ? { ...option, disabled: isTrend }
+        : option
+    ),
+  }
 
   function handleChange(
     name: keyof IBasedOnBehavioralDataValue,
@@ -83,10 +95,17 @@ function BasedOnBehavioralData({
     name: keyof IBasedOnBehavioralDataValueDataType,
     newValue: string
   ): void {
+    const newDataType = { ...dataType, [name]: newValue }
+    if (
+      newDataType.calculation === TREND_CALCULATION &&
+      newDataType.timeframe === ALL_TIME_TIMEFRAME
+    ) {
+      newDataType.timeframe = ''
+    }
     if (onChange)
       onChange({
         ...value,
-        data_type: { ...dataType, [name]: newValue },
+        data_type: newDataType,
       })
   }
 
