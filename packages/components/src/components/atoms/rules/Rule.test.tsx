@@ -271,7 +271,7 @@ describe('Should match snapshot Rule', () => {
 describe('Rule with context operators', () => {
   const contextOperatorsValueType = {
     category: { eq: 'String!', same_as: null },
-    price: { gte: 'Float', higher_than: '?Float' },
+    price: { gte: 'Float', higher_than: '?Float', lower_than: '?Float' },
   } as IOperatorsValueType
 
   it('does not render a value input for an operator without value', () => {
@@ -315,5 +315,30 @@ describe('Rule with context operators', () => {
     )
     expect(screen.getByRole('textbox')).not.toBeRequired()
     expect(screen.getByRole('textbox')).toHaveValue('')
+  })
+
+  it('limits the percentage of "lower than" below 100', () => {
+    const priceRule = {
+      type: RuleType.ATTRIBUTE,
+      field: 'price',
+      attribute_type: 'price',
+    }
+    for (const [operator, value, valid] of [
+      ['lower_than', 99.5, true],
+      ['lower_than', 100, false],
+      ['lower_than', 150, false],
+      ['higher_than', 150, true],
+    ] as [string, number, boolean][]) {
+      const view = renderRuleWithContext(
+        { ...priceRule, operator, value } as IRule,
+        { operatorsValueType: contextOperatorsValueType }
+      )
+      if (valid) {
+        expect(screen.getByRole('textbox')).toBeValid()
+      } else {
+        expect(screen.getByRole('textbox')).toBeInvalid()
+      }
+      view.unmount()
+    }
   })
 })

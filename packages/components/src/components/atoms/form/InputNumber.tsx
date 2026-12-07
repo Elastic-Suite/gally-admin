@@ -1,4 +1,4 @@
-import React, { SyntheticEvent, useEffect, useState } from 'react'
+import React, { SyntheticEvent, useCallback, useEffect, useState } from 'react'
 import {
   formatFloatValue,
   formatIntegerValue,
@@ -34,7 +34,14 @@ export const createAdditionalValidator = (isInteger: boolean) => {
 }
 
 function InputNumber(props: IInputTextNumberProps): JSX.Element {
-  const { numberType, nullable, value, componentId, ...inputProps } = props
+  const {
+    numberType,
+    nullable,
+    value,
+    componentId,
+    additionalValidator: parentValidator,
+    ...inputProps
+  } = props
 
   const [localValue, setLocalValue] = useState<string | number>(value)
 
@@ -114,7 +121,15 @@ function InputNumber(props: IInputTextNumberProps): JSX.Element {
     inputProps.onChange?.(numericValue, e)
   }
 
-  const additionalValidator = createAdditionalValidator(isInteger)
+  // The number format is checked first, then the validator of the parent, if any.
+  const additionalValidator = useCallback<
+    IInputTextNumberProps['additionalValidator']
+  >(
+    (value, event) =>
+      createAdditionalValidator(isInteger)(value as string | number) ||
+      (parentValidator?.(value, event) ?? ''),
+    [isInteger, parentValidator]
+  )
 
   if (isInteger) {
     return (

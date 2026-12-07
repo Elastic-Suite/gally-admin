@@ -19,6 +19,8 @@ import {
   isAttributeRuleValueOptional,
   isCombinationRule,
   ruleArrayValueSeparator,
+  ruleLowerThanOperator,
+  ruleLowerThanPercentageMax,
   ruleValueNumberMultipleTypes,
   ruleValueNumberTypes,
 } from '@elastic-suite/gally-admin-shared'
@@ -46,6 +48,15 @@ interface IProps {
 }
 
 type Formatter = (item: string) => string
+
+// The optional percentage of "lower than the source product" is a floor: from 100 %, it has no effect.
+function validateLowerThanPercentage(value: string | number): string {
+  return value !== null &&
+    value !== '' &&
+    Number(value) >= ruleLowerThanPercentageMax
+    ? 'lowerThanPercentageMax'
+    : ''
+}
 
 const ruleTypeFormatterMap: Partial<Record<RuleValueType, Formatter>> = {
   [RuleValueType.FLOAT_MULTIPLE]: formatFloatValue,
@@ -253,6 +264,11 @@ function Rule(props: IProps): JSX.Element {
           small={small}
           numberType={valueType === RuleValueType.INT ? 'integer' : 'float'}
           value={(value ?? '') as string}
+          additionalValidator={
+            rule.operator === ruleLowerThanOperator
+              ? validateLowerThanPercentage
+              : undefined
+          }
         />
       )
     } else if (multiple) {
