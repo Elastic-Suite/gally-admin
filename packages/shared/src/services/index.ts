@@ -1,4 +1,5 @@
 export * from './api'
+export * from './boost'
 export * from './breadcrumb'
 export * from './bundle'
 export * from './catalog'

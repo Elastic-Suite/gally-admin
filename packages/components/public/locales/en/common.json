@@ -56,6 +56,7 @@
   "formError.scaleFactorWrongFormat": "The scale factor must be greater than 0",
   "formError.mismatchPassword": "Please make sure your passwords match.",
   "formError.invalidInteger": "The value is not an integer",
+  "formError.lowerThanPercentageMax": "The percentage must be lower than 100 for \"lower than the source product\"",
   "formError.invalidFloat": "The value is not a number",
   "field.productImage": "Product image",
   "default.undefined": "empty",
