@@ -87,6 +87,35 @@ function isConditionActive(
 }
 
 /**
+ * Give to each field the value of its first "setValue" rule whose conditions are met.
+ * Evaluated as long as the conditions are met, like the "enabled" state of the depends.
+ * A value set can meet the conditions of another field, so it is repeated until nothing changes.
+ * Returns the same object when nothing changes.
+ */
+export function applySetValues(
+  fields: IFieldConfig[],
+  data: Record<string, unknown>
+): Record<string, unknown> {
+  let result = data
+  for (let pass = 0; pass <= fields.length; pass++) {
+    let changed = false
+    for (const field of fields) {
+      const rules = field.setValue ? [field.setValue].flat() : []
+      const current = result
+      const rule = rules.find(({ conditions }) =>
+        isConditionActive(current, conditions)
+      )
+      if (rule && result[field.name] !== rule.value) {
+        result = { ...result, [field.name]: rule.value }
+        changed = true
+      }
+    }
+    if (!changed) break
+  }
+  return result
+}
+
+/**
  * Allows to return a state based on conditions dependent on another field.
  * The field [field name] depends on the condition [condition] to be [type].
  */

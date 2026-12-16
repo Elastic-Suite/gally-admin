@@ -20,8 +20,18 @@ export interface IFieldDepends {
   conditions: (IFieldCondition | IFieldCondition[])[] | IFieldCondition
 }
 
+/**
+ * Value given to the field as long as the conditions are met, like the "enabled" state of the depends.
+ */
+export interface IFieldSetValue {
+  conditions: (IFieldCondition | IFieldCondition[])[] | IFieldCondition
+  value: unknown
+}
+
 export interface IFieldConfig extends IFieldState {
   depends?: IFieldDepends
+  // A single rule when the JSON-LD compaction turns a one-item list into an object.
+  setValue?: IFieldSetValue | IFieldSetValue[]
   editable?: boolean
   field?: IField
   fieldset?: string
