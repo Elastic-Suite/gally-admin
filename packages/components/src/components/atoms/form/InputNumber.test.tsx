@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { fireEvent, screen } from '@testing-library/react'
 import '@testing-library/jest-dom/extend-expect'
 
@@ -11,6 +11,25 @@ const integerFieldTestId = generateTestId(
   TestId.INPUT_INTEGER
 )
 const floatFieldTestId = generateTestId(TestId.INPUT_TEXT, TestId.INPUT_FLOAT)
+
+// A float input whose value is held by its parent, as in a form.
+function ControlledFloatInput({
+  onChange,
+}: {
+  onChange: (value: unknown) => void
+}): JSX.Element {
+  const [value, setValue] = useState<string | number>('')
+  return (
+    <InputNumber
+      value={value}
+      numberType="float"
+      onChange={(newValue: unknown): void => {
+        setValue(newValue as number)
+        onChange(newValue)
+      }}
+    />
+  )
+}
 
 describe('InputNumber', () => {
   // INTEGER SCENARIOS
@@ -80,7 +99,7 @@ describe('InputNumber', () => {
     expect(input.value).toBe('7.')
   })
 
-  it('shows float error when invalid value entered and showError', () => {
+  it('silently drops the invalid characters entered in a float field', () => {
     renderWithProviders(
       <InputNumber
         value="abc"
@@ -91,7 +110,78 @@ describe('InputNumber', () => {
     )
     const input: HTMLInputElement = screen.getByTestId(floatFieldTestId)
     fireEvent.change(input, { target: { value: 'foo13' } })
-    expect(screen.getByText('formError.invalidFloat')).toBeInTheDocument()
+    // The invalid characters are silently dropped
+    expect(input.value).toBe('13')
+    expect(screen.queryByText('formError.invalidFloat')).not.toBeInTheDocument()
+  })
+
+  it('shows no float error when an invalid character typed after a value is dropped', () => {
+    const handleChange = jest.fn()
+    renderWithProviders(
+      <InputNumber
+        value=""
+        numberType="float"
+        showError
+        onChange={handleChange}
+      />
+    )
+    const input: HTMLInputElement = screen.getByTestId(floatFieldTestId)
+    fireEvent.change(input, { target: { value: '121' } })
+    fireEvent.change(input, { target: { value: '121**' } })
+    expect(input.value).toBe('121')
+    expect(handleChange).toHaveBeenLastCalledWith(121, expect.anything())
+    expect(screen.queryByText('formError.invalidFloat')).not.toBeInTheDocument()
+  })
+
+  it('checks the parent validator against the value shown in a float field', () => {
+    const parentValidator = jest.fn((value: unknown) =>
+      Number(value) >= 100 ? 'lowerThanPercentageMax' : ''
+    )
+    renderWithProviders(
+      <InputNumber
+        value=""
+        numberType="float"
+        showError
+        additionalValidator={parentValidator}
+      />
+    )
+    const input: HTMLInputElement = screen.getByTestId(floatFieldTestId)
+    fireEvent.change(input, { target: { value: '100*' } })
+    expect(input.value).toBe('100')
+    expect(
+      screen.getByText('formError.lowerThanPercentageMax')
+    ).toBeInTheDocument()
+  })
+
+  it.each([
+    ['0.05', 0.05],
+    ['1.50', 1.5],
+  ])(
+    'keeps the zeros typed after the dot of a float (%s)',
+    (typedValue, numericValue) => {
+      const handleChange = jest.fn()
+      renderWithProviders(<ControlledFloatInput onChange={handleChange} />)
+      const input: HTMLInputElement = screen.getByTestId(floatFieldTestId)
+      // Typed character by character
+      for (let length = 1; length <= typedValue.length; length++) {
+        fireEvent.change(input, {
+          target: { value: typedValue.slice(0, length) },
+        })
+        expect(input.value).toBe(typedValue.slice(0, length))
+      }
+      expect(handleChange).toHaveBeenLastCalledWith(numericValue)
+    }
+  )
+
+  it('passes up the number left when decimals are erased', () => {
+    const handleChange = jest.fn()
+    renderWithProviders(<ControlledFloatInput onChange={handleChange} />)
+    const input: HTMLInputElement = screen.getByTestId(floatFieldTestId)
+    for (const typedValue of ['1', '1.', '1.5', '1.', '1']) {
+      fireEvent.change(input, { target: { value: typedValue } })
+    }
+    expect(input.value).toBe('1')
+    expect(handleChange).toHaveBeenLastCalledWith(1)
   })
 
   // PROP UPDATE SCENARIO

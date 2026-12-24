@@ -11,7 +11,7 @@ import {
 } from './jsonld'
 import { IOptions } from './option'
 import { IHydraSimpleCatalog } from './catalog'
-import { IFieldDepends, IFieldGuesserProps } from './field'
+import { IFieldDepends, IFieldGuesserProps, IFieldSetValue } from './field'
 
 export enum HydraType {
   ARRAY = 'array',
@@ -111,6 +111,7 @@ export interface IMultipleValueFormat {
 export interface IGallyProperty {
   context?: Record<string, IGallyProperty>
   depends?: IFieldDepends
+  setValue?: IFieldSetValue | IFieldSetValue[]
   editable?: boolean
   input?: string
   numberType?: 'integer' | 'float'
@@ -126,6 +127,7 @@ export interface IGallyProperty {
   rangeDateType?: string
   rangeDateId?: number | string
   requestTypeConfigurations?: Record<string, string>
+  ruleEngineContext?: string
   form?: IGallyProperty
   grid?: IGallyProperty
   infoTooltip?: string

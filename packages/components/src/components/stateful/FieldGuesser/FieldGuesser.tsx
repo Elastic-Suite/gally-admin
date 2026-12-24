@@ -8,7 +8,8 @@ import EditableFieldGuesser from './EditableFieldGuesser'
 import ReadableFieldGuesser from './ReadableFieldGuesser'
 
 function FieldGuesser(props: IFieldGuesserProps): JSX.Element {
-  const { editable, ...fieldProps } = props
+  // The setValue rules are applied by the form, they are not a prop of the inputs.
+  const { editable, setValue: _setValue, ...fieldProps } = props
   const { visible, ...fieldStateProps } = getFieldState(
     fieldProps.data,
     fieldProps.depends

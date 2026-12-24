@@ -1,10 +1,11 @@
-import React from 'react'
+import React, { useEffect, useMemo } from 'react'
 import { useApiHeadersForm } from '../../../hooks'
 import {
   IErrorsForm,
   IFieldConfigFormWithFieldset,
   IOption,
   IResource,
+  applySetValues,
 } from '@elastic-suite/gally-admin-shared'
 import FormFieldGuesser from '../../stateful/FieldGuesser/FormFieldGuesser'
 import Tooltip from '../../atoms/modals/Tooltip'
@@ -38,16 +39,32 @@ function CustomForm(props: IProps): JSX.Element {
   } = props
 
   const headers = useApiHeadersForm(resource)
+  const fields = useMemo(
+    () => headers.flatMap((fieldset) => fieldset.children),
+    [headers]
+  )
   const { t } = useTranslation('api')
+
+  // The "setValue" rules of the fields also apply to the loaded data.
+  useEffect(() => {
+    if (data) {
+      const dataWithSetValues = applySetValues(fields, data)
+      if (dataWithSetValues !== data) {
+        onChange(dataWithSetValues)
+      }
+    }
+  }, [data, fields, onChange])
 
   function handleChange(
     name: string | Record<string, string> | IOption<string>,
     response: unknown
   ): void {
     if (response instanceof Array || typeof response !== 'object') {
-      return onChange({ ...data, [name as string]: response })
+      return onChange(
+        applySetValues(fields, { ...data, [name as string]: response })
+      )
     }
-    return onChange({ ...data, ...response })
+    return onChange(applySetValues(fields, { ...data, ...response }))
   }
   return (
     <MainSectionFieldSet>
