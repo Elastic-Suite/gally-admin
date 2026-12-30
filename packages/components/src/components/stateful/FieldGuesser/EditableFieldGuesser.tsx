@@ -281,6 +281,7 @@ function EditableFieldGuesser(props: IFieldGuesserProps): JSX.Element {
           helperText={helperText}
           showError={showError}
           componentId={name}
+          infoTooltip={infoTooltip}
         />
       )
     }
