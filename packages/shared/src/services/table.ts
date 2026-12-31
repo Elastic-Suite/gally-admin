@@ -81,6 +81,7 @@ export function getFieldConfig(
 ): Pick<
   IFieldConfig,
   | 'depends'
+  | 'setValue'
   | 'field'
   | 'suffix'
   | 'validation'
@@ -103,6 +104,7 @@ export function getFieldConfig(
   })
   return {
     depends: field.gally?.depends,
+    setValue: field.gally?.setValue,
     field,
     suffix: field.gally?.input === 'percentage' ? '%' : '',
     validation,

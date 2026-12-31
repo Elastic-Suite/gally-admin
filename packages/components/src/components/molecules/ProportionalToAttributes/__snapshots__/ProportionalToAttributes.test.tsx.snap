@@ -10,7 +10,7 @@ exports[`ProportionalToAttributes Should match snapschot 1`] = `
     >
       <div
         class="MuiAutocomplete-root MuiAutocomplete-hasPopupIcon css-1qqsdnr-MuiAutocomplete-root"
-        data-testid="dropdown"
+        data-testid="dropdown|sourceField"
       >
         <div
           class="MuiFormControl-root MuiFormControl-fullWidth css-1w6fxiz-MuiFormControl-root"
@@ -42,7 +42,7 @@ exports[`ProportionalToAttributes Should match snapschot 1`] = `
                 autocapitalize="none"
                 autocomplete="off"
                 class="MuiInputBase-input MuiInputBase-inputAdornedEnd MuiAutocomplete-input MuiAutocomplete-inputFocused css-ngazp5-MuiInputBase-input"
-                data-testid="inputText|dropdown"
+                data-testid="inputText|dropdown|sourceField"
                 id=":r0:"
                 placeholder="boostConfig.sourceField.placeholder"
                 role="combobox"
@@ -61,7 +61,7 @@ exports[`ProportionalToAttributes Should match snapschot 1`] = `
                   type="button"
                 >
                   <ion-icon
-                    data-testid="ionicon|dropdownCollapsingIcon|dropdown"
+                    data-testid="ionicon|dropdownCollapsingIcon|dropdown|sourceField"
                     src="/images/ionicons/chevron-down.svg"
                   />
                   <span
@@ -300,7 +300,7 @@ exports[`ProportionalToAttributes Should match snapschot 1`] = `
           <input
             aria-invalid="false"
             class="MuiInputBase-input css-ngazp5-MuiInputBase-input"
-            data-testid="inputText"
+            data-testid="inputText|scaleFactor"
             min="0"
             required=""
             step="any"

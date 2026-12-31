@@ -9,6 +9,7 @@ import {
   IRequestTypesOptions,
   ProductRequestType,
   getIdFromIri,
+  isBoostModelConfigComplete,
 } from '@elastic-suite/gally-admin-shared'
 import { useFetchApi } from '../../../../hooks'
 import { catalogContext } from '../../../../contexts'
@@ -101,15 +102,9 @@ export default function PreviewGridBoostConfiguration({
     () =>
       Boolean((currentBoost?.requestTypes as [])?.length > 0) &&
       Boolean((currentBoost?.localizedCatalogs as [])?.length > 0) &&
-      Boolean(currentBoost.model) &&
-      Boolean(
-        currentBoost.model !== 'attribute_value' ||
-          (currentBoost.model === 'attribute_value' &&
-            currentBoost.modelConfig &&
-            Number(
-              JSON.parse(currentBoost.modelConfig as string)
-                ?.attribute_value_config?.scale_factor
-            ) > 0)
+      isBoostModelConfigComplete(
+        currentBoost.model as string,
+        currentBoost.modelConfig as string
       ),
     [
       currentBoost.localizedCatalogs,
